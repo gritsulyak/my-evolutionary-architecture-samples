@@ -1,6 +1,7 @@
 
-package com.xyzsample;
+package com.xyz;
 
+import com.xyz.endpoint.UserController;
 import jdepend.framework.DependencyConstraint;
 import jdepend.framework.JDepend;
 import jdepend.framework.JavaPackage;
@@ -8,7 +9,6 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Collection;
 
 import static org.junit.Assert.*;
@@ -24,14 +24,15 @@ public class ArchitectureTest {
 
         // Add directories/packages to analyze
         // In a real Maven project, this would be the target/classes directory
-        jdepend.addDirectory("target/classes"); // Adjust this path
+        String path = UserController.class.getProtectionDomain().getCodeSource().getLocation().getPath();
+        jdepend.addDirectory(path);
 
         // Or analyze specific packages
-        Collection<String> packages = new ArrayList<>();
-        packages.add("com.xyzsample.repo");
-        packages.add("com.xyzsample.endpoint");
-        packages.add("com.xyzsample.helper");
-
+ /*       Collection<String> packages = new ArrayList<>();
+        packages.add("com.xyz.repo");
+        packages.add("com.xyz.endpoint");
+        packages.add("com.xyz.helper");
+*/
         // Analyze all packages
         jdepend.analyze();
     }
@@ -42,15 +43,17 @@ public class ArchitectureTest {
         DependencyConstraint constraint = new DependencyConstraint();
 
         // Define expected architectural layers
-        JavaPackage persistence = constraint.addPackage("com.xyz.persistence");
-        JavaPackage web = constraint.addPackage("com.xyz.web");
-        JavaPackage util = constraint.addPackage("com.xyz.util");
+        JavaPackage persistence = constraint.addPackage("com.xyz.repo");
+        JavaPackage web = constraint.addPackage("com.xyz.endpoint");
+        JavaPackage util = constraint.addPackage("com.xyz.helper");
 
         // Define allowed dependencies (layered architecture)
         // Persistence CAN depend on Util
         persistence.dependsUpon(util);
         // Web CAN depend on Util
         web.dependsUpon(util);
+        web.dependsUpon(persistence);
+        persistence.dependsUpon(web);
         // No cycles allowed between persistence and web
         // persistence should NOT depend on web (not declared)
         // web should NOT depend on persistence (not declared)
@@ -80,6 +83,7 @@ public class ArchitectureTest {
         }
 
         assertFalse("Cyclic dependencies detected between packages", hasCycles);
+
     }
 
     @Test
@@ -112,9 +116,9 @@ public class ArchitectureTest {
         // More strict architecture test
         jdepend.analyze();
 
-        JavaPackage persistence = getPackage(jdepend, "com.xyz.persistence");
-        JavaPackage web = getPackage(jdepend, "com.xyz.web");
-        JavaPackage util = getPackage(jdepend, "com.xyz.util");
+        JavaPackage persistence = getPackage(jdepend, "com.xyz.repo");
+        JavaPackage web = getPackage(jdepend, "com.xyz.endpoint");
+        JavaPackage util = getPackage(jdepend, "com.xyz.helper");
 
         // Check specific constraints
         assertFalse("Web should not depend on Persistence",

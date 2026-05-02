@@ -1,4 +1,4 @@
-package com.xyzsample.helper;
+package com.xyz.helper;
 
 public class StringUtil {
     public static String capitalize(String str) {
