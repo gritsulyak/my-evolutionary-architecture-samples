@@ -18,6 +18,4 @@ Click on your project "name".
 Go to the "Code" tab (or "Issues" tab).
 Navigate to com/example/ .java.
 Where is the Complexity Number?
-In the Code View: Look at the left margin next to the method signature public int decision(...). 
-You will see a small number (e.g., 3) indicating the complexity of that specific block.
-In the Measures Tab: Click the "Measures" tab at the top. Search for "Cyclomatic Complexity". You will see the total for the file and the average per method. is cyclomatic complexity
+In the Measures Tab: Click the "Measures" tab at the top. Search for "Cyclomatic Complexity". You will see the total for the file and the average per method is cyclomatic complexity
